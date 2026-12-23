@@ -72,3 +72,6 @@ This app is automatically deployed to GitHub Pages on every push to the `master`
 ## License
 
 MIT
+## Local SQLite mode (experimental)
+
+See [LOCAL_STORAGE.md](LOCAL_STORAGE.md) for local installation, storage, import, privacy and recovery instructions. The existing cloud mode is unchanged.

@@ -1,5 +1,10 @@
 {
 	"buildCommand": "npm run build",
 	"outputDirectory": ".svelte-kit/output",
-	"framework": "sveltekit"
+	"framework": "sveltekit",
+	"git": {
+		"deploymentEnabled": {
+			"local-sqlite-milestone": false
+		}
+	}
 }

@@ -13,12 +13,18 @@
 		"format": "prettier --write .",
 		"lint": "prettier --check . && eslint .",
 		"test:unit": "vitest",
-		"test": "npm run test:unit -- --run"
+		"test": "npm run test:unit -- --run",
+		"local:dev": "node scripts/local.mjs dev",
+		"local:build": "node scripts/local.mjs build",
+		"local:start": "node scripts/local.mjs start",
+		"test:local": "node --test tests/local-*.test.mjs",
+		"test:local:http": "npm run local:build && node --test tests/http-local.test.mjs"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^1.2.5",
 		"@eslint/js": "^9.22.0",
 		"@sveltejs/adapter-auto": "^6.0.0",
+		"@sveltejs/adapter-node": "^5.5.8",
 		"@sveltejs/adapter-vercel": "^5.10.2",
 		"@sveltejs/kit": "^2.22.0",
 		"@sveltejs/vite-plugin-svelte": "^6.0.0",
