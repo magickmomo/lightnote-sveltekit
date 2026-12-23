@@ -17,6 +17,7 @@
 		"local:dev": "node scripts/local.mjs dev",
 		"local:build": "node scripts/local.mjs build",
 		"local:start": "node scripts/local.mjs start",
+		"local:restore": "node scripts/restore-local.mjs",
 		"test:local": "node --test tests/local-*.test.mjs",
 		"test:local:http": "npm run local:build && node --test tests/http-local.test.mjs"
 	},

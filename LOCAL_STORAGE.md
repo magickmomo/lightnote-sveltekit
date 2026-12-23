@@ -89,7 +89,7 @@ Conflict resolution UI, import preview, timezone inference, original export
 file retention, attachment handling and format-specific adapters (ENEX,
 Apple Journal, Apple Notes, Google Docs, Penzu, DailyBean) are future work.
 The input cap is 20,000 entries per batch, 2 million characters per text,
-60 MB per UI file, and 64 MB per production API request. Large archives
+60 MiB per UI import file, and 64 MiB per production API request. Large archives
 need splitting before importing. No data from other apps was read in testing.
 
 ## Back up and restore
@@ -101,8 +101,24 @@ attachments or AI data other than legacy fields embedded in original imported
 JSON. Backups are manual; automatic scheduling is not yet implemented.
 
 Restore only into an empty, separate SQLite database. Stop the app, choose
-a new path (see example above), start it and use **Restore backup**. Invalid
-backups roll back completely; existing archives are never overwritten.
+a new path (see example above), start it and use **Restore backup** for
+backups up to 60 MiB. Larger backups are valid and must be restored directly
+from disk, bypassing the browser and HTTP size limits. Stop Lightnote, then
+from the repository directory run (replace both paths with your own):
+
+```sh
+npm run local:restore -- "$HOME/Downloads/lightnote-backup.json" "$HOME/Lightnote-restored/journal.sqlite"
+LIGHTNOTE_DB="$HOME/Lightnote-restored/journal.sqlite" npm run local:start
+```
+
+The command requires a **new, nonexistent** destination path (not an empty
+existing file). It creates a private staging database beside the destination,
+validates and restores transactionally, closes SQLite, then publishes the
+result without replacing any existing database. It never contacts the cloud
+or modifies the source backup. Invalid backups leave no new archive at the
+destination. The direct restore reads the backup into memory; very large
+archives still require sufficient RAM and disk space. Verify the restored
+archive and keep the original backup and database until satisfied.
 Do not copy the SQLite file while the process is running without accounting
 for its WAL; use the logical backup instead. A delete is not secure erasure
 of SQLite pages, backups or source files.
@@ -114,7 +130,10 @@ npm run test:local       # synthetic SQLite storage tests
 npm run test:local:http  # production build + loopback HTTP smoke test
 ```
 
-HTTP smoke test requires port 4174 to be free. Tests create and clean up
+HTTP smoke test requires port 4174 to be free. The large-backup test imports
+thousands of synthetic entries, downloads a backup exceeding the browser/API
+caps, restores it directly, and checks data, provenance and search. Tests create
+and clean up
 temporary databases; no credentials, Supabase or actual journal data used.
 The new branch is excluded from automatic Vercel deployment; do not merge
 or deploy it yet. Test on your own Mac with synthetic files before entrusting
@@ -122,6 +141,7 @@ real journals to this experimental version.
 
 Optional browser interaction coverage: set `CHROMIUM_PATH` to an installed
 Chromium executable and run `npm run test:local:http`. This additionally tests
-the editor, reload, import, duplicate detection, backup download and observes
-browser requests for off-origin traffic. The headless browser could not start
-in the development sandbox; HTTP coverage and storage tests ran independently.
+the editor, reload, import, duplicate detection, both small and large backup
+downloads, the large-restore guidance, and observes browser requests for
+off-origin traffic. Verified in Linux headless Chromium; macOS validation is
+still pending.
